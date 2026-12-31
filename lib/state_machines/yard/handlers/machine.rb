@@ -19,6 +19,10 @@ module StateMachines
         # Stands for an initial state the documented code computes
         DYNAMIC_INITIAL_STATE = ->(_object) {}
 
+        # What the event queries, e.g. can_park?, take
+        QUERY_PARAMETERS = [%w[requirements {}], ['*event_args']].freeze
+        EVENT_ARGS = '@param event_args Optional event arguments to ask the guards with'
+
         # The generated state machine
         attr_reader :machine
 
@@ -276,14 +280,14 @@ module StateMachines
 
           document_method(machine.attribute(:events),
                           ["Gets the list of events that can be fired on the current #{machine.name} " \
-                           '(uses the *unqualified* event names)', *requirements, *from_to_on, guard,
+                           '(uses the *unqualified* event names)', *requirements, *from_to_on, guard, EVENT_ARGS,
                            "@return [Array<#{event_type}>] The list of event names"],
-                          parameters: [%w[requirements {}]])
+                          parameters: QUERY_PARAMETERS)
           document_method(machine.attribute(:transitions),
                           ["Gets the list of transitions that can be made for the current #{machine.name}",
-                           *requirements, *from_to_on, guard,
+                           *requirements, *from_to_on, guard, EVENT_ARGS,
                            '@return [Array<StateMachines::Transition>] The available transitions'],
-                          parameters: [%w[requirements {}]])
+                          parameters: QUERY_PARAMETERS)
           define_path_and_fire_methods(requirements, guard)
         end
 
@@ -318,17 +322,18 @@ module StateMachines
           requirements = ['@param [Hash] requirements The transition requirements to test against',
                           "@option requirements [#{state_type}] :from One or more initial states",
                           "@option requirements [#{state_type}] :to One or more target states",
-                          '@option requirements [Boolean] :guard Whether to guard transitions with conditionals']
+                          '@option requirements [Boolean] :guard Whether to guard transitions with conditionals',
+                          EVENT_ARGS]
 
           document_method("can_#{event.qualified_name}?",
                           ["Checks whether #{event.name.inspect} can be fired.", *requirements,
                            "@return [Boolean] +true+ if #{event.name.inspect} can be fired, otherwise +false+"],
-                          parameters: [%w[requirements {}]])
+                          parameters: QUERY_PARAMETERS)
           document_method("#{event.qualified_name}_transition",
                           ["Gets the next transition that would be performed if #{event.name.inspect} " \
                            'were to be fired.', *requirements,
                            '@return [StateMachines::Transition] The transition that would be performed or +nil+'],
-                          parameters: [%w[requirements {}]])
+                          parameters: QUERY_PARAMETERS)
         end
 
         def define_event_fire_methods(event)

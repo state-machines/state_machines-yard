@@ -189,4 +189,17 @@ class ReviewTest < Minitest::Test
     refute_includes(@log.string, 'unknown parameter name')
     assert_equal([['state', nil]], YARD::Registry.at('E.human_status_name').parameters)
   end
+
+  def test_event_queries_document_their_event_arguments
+    parse_code('class E; state_machine(:status, initial: :a) { event(:go) { transition a: :b } }; end')
+
+    %w[can_go? go_transition status_events status_transitions].each do |name|
+      method = YARD::Registry.at("E##{name}")
+
+      assert_equal([%w[requirements {}], ['*event_args', nil]], method.parameters, name)
+      assert_includes(method.docstring.tags(:param).map(&:name), 'event_args', name)
+    end
+    assert_equal([%w[requirements {}]], YARD::Registry.at('E#status_paths').parameters)
+    refute_includes(@log.string, 'unknown parameter name')
+  end
 end

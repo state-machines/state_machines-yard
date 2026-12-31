@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/state-machines/state_machines-yard/compare/v0.4.0...v0.5.0) (2026-12-31)
+
+
+### Features
+
+* document the event arguments of the event queries ([#16](https://github.com/state-machines/state_machines-yard/issues/16)) ([6c7d20e](https://github.com/state-machines/state_machines-yard/commit/6c7d20e205553d89cca60e34e824b262c561168e))
+
 ## [0.4.0](https://github.com/state-machines/state_machines-yard/compare/v0.3.0...v0.4.0) (2026-11-17)
 
 
